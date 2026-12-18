@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>星辰自律学院 - 课程与学分管理系统</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 侧边导航栏 -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">🎓</div>
+        <div class="brand-text">
+          <h1 id="sidebarAcademyName">星辰自律学院</h1>
+          <p id="sidebarAcademySubtitle">课程与学分管理系统</p>
+        </div>
+      </div>
+
+      <div class="sidebar-progress">
+        <div class="progress-header">
+          <span>当前学分</span>
+          <strong><span id="navCredits">0</span> / <span id="navMaxCredits">210</span></strong>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="navProgressFill" style="width: 0%"></div>
+        </div>
+        <div class="sidebar-badges">
+          <span class="mini-pill" id="navPenaltyBadge" title="待完成处分">待办处分: 0</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" id="navMenu">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">🏛️</span>
+          <span>学院总览</span>
+        </button>
+        <button class="nav-item" data-view="courses">
+          <span class="nav-icon">📚</span>
+          <span>课程与考核</span>
+        </button>
+        <button class="nav-item" data-view="schedule">
+          <span class="nav-icon">📅</span>
+          <span>动态课程表</span>
+        </button>
+        <button class="nav-item" data-view="lockbox">
+          <span class="nav-icon">🔐</span>
+          <span id="navLockboxLabel">学习锁盒</span>
+          <span class="nav-badge hidden" id="menuLockboxBadge" style="background:var(--primary);">🔒</span>
+        </button>
+        <button class="nav-item" data-view="roulette">
+          <span class="nav-icon">🎡</span>
+          <span>每日轮盘</span>
+        </button>
+        <button class="nav-item" data-view="penalties">
+          <span class="nav-icon">⚡</span>
+          <span>处分与任务</span>
+          <span class="nav-badge hidden" id="menuPenaltyCount">0</span>
+        </button>
+        <button class="nav-item" data-view="graduation">
+          <span class="nav-icon">🏆</span>
+          <span>毕业与证书</span>
+        </button>
+        <div class="nav-divider"></div>
+        <button class="nav-item nav-editor" data-view="editor">
+          <span class="nav-icon">✏️</span>
+          <span>内容编辑器</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-primary btn-sm btn-block hidden" id="pwaInstallBtn" style="margin-bottom:8px;">📲 安装到桌面 (App)</button>
+        <button class="btn btn-ghost btn-sm btn-block" id="quickExportBtn">导出配置 / 存档</button>
+      </div>
+    </aside>
+
+    <!-- 移动端顶栏 -->
+    <header class="mobile-header">
+      <button class="icon-btn" id="mobileMenuBtn" aria-label="打开菜单">☰</button>
+      <span class="mobile-title" id="mobileAcademyName">星辰自律学院</span>
+      <span class="mobile-credits" id="mobileCredits">0 / 210</span>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+      <!-- 1. 学院总览 -->
+      <section class="view active" id="view-dashboard"></section>
+
+      <!-- 2. 课程与考核 -->
+      <section class="view" id="view-courses"></section>
+
+      <!-- 2.5 动态课程表 -->
+      <section class="view" id="view-schedule"></section>
+
+      <!-- 2.6 学习锁盒 -->
+      <section class="view" id="view-lockbox"></section>
+
+      <!-- 3. 每日轮盘 -->
+      <section class="view" id="view-roulette"></section>
+
+      <!-- 4. 处分与任务 -->
+      <section class="view" id="view-penalties"></section>
+
+      <!-- 5. 毕业与证书 -->
+      <section class="view" id="view-graduation"></section>
+
+      <!-- 6. 内容编辑器 -->
+      <section class="view" id="view-editor"></section>
+    </main>
+  </div>
+
+  <!-- 通用弹窗 -->
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 id="modalTitle">提示</h3>
+        <button class="icon-btn" id="modalCloseBtn" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <!-- Toast 通知 -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- 隐藏文件导入框 -->
+  <input type="file" id="importFileInput" accept=".json" class="hidden" />
+  <input type="file" id="courseImageInput" accept="image/*" class="hidden" />
+  <input type="file" id="lockboxImageInput" accept="image/*" class="hidden" />
+
+  <script src="defaultData.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
